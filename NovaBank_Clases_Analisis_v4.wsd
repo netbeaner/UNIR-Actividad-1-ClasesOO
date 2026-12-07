@@ -1,0 +1,141 @@
+@startuml NovaBank_Clases_Analisis_v4
+' Diagrama de clases de análisis de NovaBank (versión 4, acomodo horizontal)
+' Nivel de análisis: sin tipos de dato, sin llaves foráneas, sin visibilidad.
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName Georgia
+skinparam noteFontSize 10
+skinparam nodesep 60
+skinparam ranksep 70
+hide circle
+hide empty members
+
+class Cliente {
+  identificacion
+  nombreCompleto
+  correoElectronico
+  telefono
+  direccion
+  estadoCliente
+  --
+  registrar()
+  actualizarInformacion()
+  validarIdentidad()
+}
+
+class Cuenta {
+  numeroCuenta
+  tipoCuenta
+  saldo
+  moneda
+  fechaApertura
+  estadoCuenta
+  --
+  abrirCuenta()
+  consultarSaldo()
+  consultarHistorial()
+  cambiarEstado()
+  verificarOperatividad()
+  registrarMovimiento()
+}
+
+class Movimiento {
+  identificadorMovimiento
+  fechaHora
+  importe
+  tipoMovimiento
+  concepto
+  saldoPosterior
+  --
+  consultarDetalle()
+}
+
+class Beneficiario {
+  identificadorBeneficiario
+  alias
+  nombreTitular
+  institucionDestino
+  numeroCuentaDestino
+  estadoBeneficiario
+  --
+  registrar()
+  actualizarDatos()
+  validarDestino()
+}
+
+class Transferencia {
+  folioTransferencia
+  importe
+  fechaEjecucion
+  concepto
+  estadoTransferencia
+  --
+  iniciarTransferencia()
+  validarCondiciones()
+  ejecutar()
+  registrarResultado()
+}
+
+class Tarjeta {
+  numeroEnmascarado
+  tipoTarjeta
+  fechaEmision
+  fechaVencimiento
+  estadoTarjeta
+  --
+  emitir()
+  activar()
+  bloquear()
+  consultarEstado()
+}
+
+class SolicitudCredito {
+  numeroSolicitud
+  montoSolicitado
+  plazoMeses
+  fechaSolicitud
+  estadoSolicitud
+  dictamenEvaluacion
+  --
+  presentarSolicitud()
+  evaluarCondiciones()
+  registrarResultado()
+}
+
+' Relaciones. Las palabras left, right, down y up solo acomodan
+' las clases en el dibujo; no cambian el significado de la relación.
+
+' Fila 1: Beneficiario | Cliente | SolicitudCredito
+Cliente "1" -left-> "0..*" Beneficiario : registra
+Cliente "1" -right-> "0..*" SolicitudCredito : presenta
+Cliente "1" -down-> "0..*" Cuenta : titularidad
+
+' Fila 2: Transferencia | Cuenta | Tarjeta
+Cuenta "1" -left-> "0..*" Transferencia : origina
+Cuenta "1" -right-> "0..*" Tarjeta : vincula
+Transferencia "0..*" -up-> "1" Beneficiario : se dirige a
+
+' Fila 3: Movimiento
+Cuenta "1" *-down-> "0..*" Movimiento : historial
+Transferencia "1" -down-> "0..1" Movimiento : genera
+
+' Reglas de negocio del caso
+note right of Cuenta
+  RN1. La cuenta solo opera
+  si estadoCuenta = activa
+  (verificarOperatividad()).
+end note
+
+note left of Transferencia
+  RN2. importe > 0 y saldo
+  disponible en la cuenta
+  origen (validarCondiciones()).
+end note
+
+note right of Movimiento
+  RN3. Todo movimiento conserva
+  fechaHora, importe y concepto.
+end note
+
+@enduml
